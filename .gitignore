@@ -4,4 +4,6 @@
 /stage
 /prime
 /snap/.snapcraft
+/tests/artifacts/
+/tests/work/
 .vscode/

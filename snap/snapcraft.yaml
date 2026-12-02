@@ -388,10 +388,10 @@ parts:
 
   tests:
     plugin: dump
-    source: tests
+    source: tests/smoke
     override-build: |
-      mkdir -p $CRAFT_PART_INSTALL/tests
-      cp -rp * $CRAFT_PART_INSTALL/tests/
+      mkdir -p "$CRAFT_PART_INSTALL/tests"
+      cp -p glx run.sh vulkan "$CRAFT_PART_INSTALL/tests/"
 
   steam-devices:
     plugin: dump
@@ -640,7 +640,7 @@ apps:
       - desktop
   test:
     command-chain: [bin/desktop-launch]
-    command: tests/run.sh
+    command: tests/smoke/run.sh
     plugs:
       - opengl
       - x11

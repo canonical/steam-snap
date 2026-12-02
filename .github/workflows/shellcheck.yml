@@ -3,11 +3,15 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "tests/**/*.sh"
+      - ".github/workflows/shellcheck.yml"
   push:
     branches:
       - main
     paths:
       - "src/**"
+      - "tests/**/*.sh"
+      - ".github/workflows/shellcheck.yml"
   workflow_dispatch:
 
 jobs:
@@ -16,4 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run ShellCheck
-        run: shellcheck src/desktop-launch src/glxgears src/glxinfo src/steam-launch src/steam-snap.sh src/vkcube src/vulkaninfo tests/setup.sh tests/setup-display.sh tests/glx tests/vulkan tests/run.sh
+        run: |
+          shellcheck src/desktop-launch src/glxgears src/glxinfo src/steam-launch src/steam-snap.sh src/vkcube src/vulkaninfo tests/setup.sh tests/setup-display.sh tests/glx tests/vulkan tests/smoke/run.sh
+          git ls-files -z -- ':(glob)tests/**/*.sh' | xargs -0 -r shellcheck -x

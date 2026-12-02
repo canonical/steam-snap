@@ -1,0 +1,33 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  source:
+    id: ubuntu-desktop-minimal
+    search_drivers: false
+  apt:
+    geoip: false
+    fallback: offline-install
+  identity:
+    hostname: steam-yarf
+    username: yarf
+    password: '*'
+  storage:
+    layout:
+      name: direct
+  shutdown: poweroff
+  late-commands:
+    - |
+      set -e
+      sed -i '/^\[daemon\]/a AutomaticLoginEnable=true\nAutomaticLogin=yarf' /target/etc/gdm3/custom.conf
+      curtin in-target -- install -d -o yarf -g yarf /home/yarf/.config
+      printf 'yes\n' > /target/home/yarf/.config/gnome-initial-setup-done
+      curtin in-target -- chown yarf:yarf /home/yarf/.config/gnome-initial-setup-done
+      test -x /target/usr/bin/zenity
+      echo STEAM_YARF_INSTALL_COMPLETE > /dev/ttyS0
+  error-commands:
+    - tail -n 120 /var/log/installer/subiquity-server-debug.log > /dev/ttyS0
+    - echo STEAM_YARF_INSTALL_FAILED > /dev/ttyS0
+    - poweroff
