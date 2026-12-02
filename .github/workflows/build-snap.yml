@@ -2,22 +2,31 @@ name: build-snap
 on:
   pull_request:
     paths-ignore:
-      - 'docs/**'
+      - "docs/**"
   push:
     branches:
       - main
     paths-ignore:
-      - 'docs/**'
+      - "docs/**"
   workflow_dispatch:
 
 jobs:
-  snap:
+  test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
-    - uses: snapcore/action-build@v1
-      id: snapcraft
-    - uses: actions/upload-artifact@v4
-      with:
-        name: 'snap'
-        path: ${{ steps.snapcraft.outputs.snap}}
+      - uses: actions/checkout@v5
+      - uses: snapcore/action-build@v1
+        id: snapcraft
+      # Skip upload for now
+      # - uses: actions/upload-artifact@v4
+      #   with:
+      #     name: "snap"
+      #     path: ${{ steps.snapcraft.outputs.snap}}
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y weston xwayland
+      - name: Start display server
+        run: tests/setup-display.sh "$RUNNER_TEMP/weston.log"
+      - name: Setup snaps
+        run: tests/setup.sh ${{ steps.snapcraft.outputs.snap }}
+      - name: Run tests
+        run: snap run steam.test
