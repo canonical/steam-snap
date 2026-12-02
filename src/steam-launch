@@ -81,5 +81,5 @@ if [ -n "$GAMEPADUI_WATCHDOG_PID" ]; then
     kill "$GAMEPADUI_WATCHDOG_PID" 2>/dev/null
 fi
 
-killall steam-runtime-launcher-service
+killall -q steam-runtime-launcher-service
 exit "$status"
