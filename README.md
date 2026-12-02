@@ -46,6 +46,44 @@ After development and testing, be sure to revert to the official version of the 
 
     snap refresh steam --stable --amend
 
+### Build in a Workshop VM
+
+With [Workshop](https://ubuntu.com/workshop/docs/), you can iterate and build
+the snap from within a VM. This is optional, and just provides a more restricted
+and reproducible environment.
+
+```shell
+# Launch the dev VM
+workshop launch dev
+# Run the `pack` action (does `snapcraft pack`) inside the VM
+workshop run dev -- pack
+```
+
+Install the resulting `steam_*.snap` from the checkout root manually on the
+host with `sudo snap install steam_*.snap --dangerous`.
+
+To debug the snap, run `.workshop/connect-host.sh` (requires `yq`) to attach the
+host Steam snap directories read-only.
+
+To also copy your OpenCode settings into the
+[SDK's persistent config mount](https://github.com/canonical/opencode-sdk#opencode-config),
+use one of these options (they start the VM if needed). The copy overwrites
+matching files in the VM without deleting other settings. **Review what you share
+first: settings may contain credentials.**
+
+```shell
+# Copy your host OpenCode config (but not provider connections)
+.workshop/connect-host.sh --opencode
+# Copy your OpenCode config AND provider connections
+.workshop/connect-host.sh --opencode-providers
+```
+
+Run OpenCode with `workshop run dev -- opencode`.
+
+Shell into the Workshop with `workshop shell dev`.
+
+Remove the Workshop with `workshop remove dev`.
+
 ## Documentation
 
 For more information, refer to the [official Steam snap documentation][3].
