@@ -559,8 +559,8 @@ parts:
 
 apps:
   steam:
-    command-chain: [bin/steam-splash-wrapper, snap/command-chain/alsa-launch, bin/desktop-launch]
-    command: usr/lib/steam/bin_steam.sh -no-cef-sandbox
+    command-chain: [snap/command-chain/alsa-launch, bin/desktop-launch]
+    command: bin/steam-launch
     environment:
       HOME: $SNAP_USER_COMMON
       #LIBGL_DEBUG: verbose

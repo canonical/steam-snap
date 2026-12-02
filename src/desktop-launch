@@ -22,18 +22,6 @@ function ensure_dir_exists() {
   [ -d "$1" ] ||  mkdir -p "$@"
 }
 
-declare -A PIDS
-function async_exec() {
-  "$@" &
-  PIDS[$!]=$*
-}
-function wait_for_async_execs() {
-  for pid in "${!PIDS[@]}"
-  do
-    wait "$pid" && continue || echo "ERROR: ${PIDS[$pid]} exited abnormally with status $?"
-  done
-}
-
 # shellcheck source=/dev/null
 source "$SNAP_USER_DATA/.last_revision" 2>/dev/null || true
 if [ "$SNAP_DESKTOP_LAST_REVISION" = "$SNAP_REVISION" ]; then
@@ -139,12 +127,6 @@ function strip_unreachable_dirs() {
 
   export "${!var}=${tmp}"
   unset tmp
-}
-
-function is_subpath() {
-  dir="$(realpath "$1")"
-  parent="$(realpath "$2")"
-  [ "${dir##"$parent"/}" != "$dir" ] && return 0 || return 1
 }
 
 append_dir PATH "$SNAP_DESKTOP_RUNTIME/usr/bin"
@@ -331,8 +313,6 @@ append_dir GTK_PATH "$SNAP_DESKTOP_RUNTIME/usr/lib/$ARCH/gtk-3.0"
 # shellcheck disable=SC2154
 [ "$needs_update" = true ] && echo "SNAP_DESKTOP_LAST_REVISION=$SNAP_REVISION" > "$SNAP_USER_DATA/.last_revision"
 
-wait_for_async_execs
-
 # Copy the yaru into place so it's available at runtime
 ensure_dir_exists "$XDG_DATA_HOME/Steam/skins"
 cp -rp "$SNAP"/usr/share/Steam/skins/Yaru "$XDG_DATA_HOME"/Steam/skins/
@@ -341,49 +321,6 @@ if [ -n "$SNAP_DESKTOP_DEBUG" ]; then
   echo "desktop-launch elapsed time: $(date +%s.%N --date="$START seconds ago")"
   echo "Now running: exec $*"
 fi
-
-######################################
-# Adjustments to shortcuts and icons #
-######################################
-
-# Set what the desktop folder is and ensure that the folders applications and icons exist.
-DESKTOP_PATH=$(grep "XDG_DESKTOP_DIR" "$SNAP_REAL_HOME"/.config/user-dirs.dirs | cut -d'=' -f2 | sed 's/"//g' | sed "s#\$HOME#$SNAP_REAL_HOME#g")
-ensure_dir_exists "$SNAP_REAL_HOME"/.local/share/applications/
-ensure_dir_exists "$SNAP_REAL_HOME"/.local/share/icons/
-
-# Remove links from previous installs (https://github.com/canonical/steam-snap/pull/451)
-find "$SNAP_REAL_HOME/.local/share/applications/" -type l -lname "$SNAP_USER_COMMON/.local/share/applications/*" -delete
-find "$SNAP_REAL_HOME/.local/share/icons/hicolor/" -type l -lname "$SNAP_USER_COMMON/.local/share/icons/hicolor/*" -delete
-
-# Copy .desktop of Desktop folder
-if [ -d "$SNAP_USER_COMMON/Desktop" ] && [ ! -L "$SNAP_USER_COMMON/Desktop" ]; then
-    for file in "$SNAP_USER_COMMON/Desktop/"*.desktop; do
-        if [ -e "$file" ]; then
-            cp -f "$file" "$DESKTOP_PATH/"
-        fi
-    done
-fi
-
-# Copy icons folder
-if [ -d "$SNAP_USER_COMMON/.local/share/icons" ] && [ ! -L "$SNAP_USER_COMMON/.local/share/icons" ]; then
-    cp -rf "$SNAP_USER_COMMON/.local/share/icons" "$SNAP_REAL_HOME/.local/share/"
-fi
-
-# Copy applications folder
-if [ -d "$SNAP_USER_COMMON/.local/share/applications" ] && [ ! -L "$SNAP_USER_COMMON/.local/share/applications" ]; then
-    cp -rf "$SNAP_USER_COMMON/.local/share/applications" "$SNAP_REAL_HOME/.local/share/"
-fi
-
-rm -r "$SNAP_USER_COMMON"/Desktop
-rm -r "$SNAP_USER_COMMON"/.local/share/applications
-rm -r "$SNAP_USER_COMMON"/.local/share/icons
-
-ln -sf "$DESKTOP_PATH" "$SNAP_USER_COMMON/Desktop"
-ln -sf "$SNAP_REAL_HOME"/.local/share/applications/ "$SNAP_USER_COMMON"/.local/share/applications
-ln -sf "$SNAP_REAL_HOME"/.local/share/icons/ "$SNAP_USER_COMMON"/.local/share/icons
-
-# Remove links from the user's applications folder that open the applications folder itself.
-find "$SNAP_REAL_HOME/.local/share/applications/" -type l -lname "$SNAP_REAL_HOME/.local/share/applications" -delete
 
 # GTK theme and behavior modifier
 # Those can impact the theme engine used by Qt as well
@@ -407,27 +344,4 @@ strip_unreachable_dirs XDG_SPECIAL_DIRS
 # That said, they're really rare so it's not a big deal
 export APPIMAGE_EXTRACT_AND_RUN=1
 
-"$SNAP"/bin/nvidia32 &
-
-# Let `snap set steam gamepadui=true` make the "steam" app always start
-# in Big Picture / gamepadui mode, the same way a Steam Deck boots
-# useful for handheld and console setups
-GAMEPADUI_WATCHDOG_PID=""
-if [[ "$1" == *"/bin_steam.sh" ]] && [ "$(snapctl get gamepadui 2>/dev/null)" = "true" ]; then
-    export SteamDeck=1
-    set -- "$@" -gamepadui
-
-    # Steam sometimes falls back to the classic Desktop UI after a game
-    # exits. Only run this watchdog while gamepadui=true is set; it will
-    # try to force Steam back into GamepadUI/Big Picture if that happens.
-    "$SNAP/bin/gamepadui-watchdog" &
-    GAMEPADUI_WATCHDOG_PID=$!
-fi
-
-"$@"
-
-if [ -n "$GAMEPADUI_WATCHDOG_PID" ]; then
-    kill "$GAMEPADUI_WATCHDOG_PID" 2>/dev/null
-fi
-
-killall steam-runtime-launcher-service
+exec "$@"

@@ -22,7 +22,7 @@ READY_TIMEOUT_SECONDS = 120
 POLL_INTERVAL_MS = 500
 
 # PID of the process the splash is waiting on (the Steam launch chain,
-# passed by steam-splash-wrapper); the splash exits as soon as it is gone.
+# passed by steam-launch); the splash exits as soon as it is gone.
 WATCH_PID = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else None
 
 
