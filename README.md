@@ -53,25 +53,32 @@ the snap from within a VM. This is optional, and just provides a more restricted
 and reproducible environment.
 
 ```shell
+# Launch the dev VM
 workshop launch dev
+# Run the `pack` action (does `snapcraft pack`) inside the VM
 workshop run dev -- pack
 ```
 
 Install the resulting `steam_*.snap` from the checkout root manually on the
-host, using its filename with `sudo snap install --dangerous`.
+host with `sudo snap install steam_*.snap --dangerous`.
 
-To debug the snap, run `.workshop/connect-host.sh` to copy your OpenCode settings
-and attach the host Steam snap directories read-only. Review what you share first:
-the VM can read the mounted Steam data, and the copied settings may contain credentials.
+To debug the snap, run `.workshop/connect-host.sh` (requires `yq`) to attach the
+host Steam snap directories read-only.
 
-Run OpenCode with `workshop run dev -- opencode`.
-
-By default, the script does not copy saved OpenCode provider connections. To
-pass provider credentials to the Workshop, run:
+To also copy your OpenCode settings into the
+[SDK's persistent config mount](https://github.com/canonical/opencode-sdk#opencode-config),
+use one of these options (they start the VM if needed). The copy overwrites
+matching files in the VM without deleting other settings. **Review what you share
+first: settings may contain credentials.**
 
 ```shell
-.workshop/connect-host.sh --with-provider-connections
+# Copy your host OpenCode config (but not provider connections)
+.workshop/connect-host.sh --opencode
+# Copy your OpenCode config AND provider connections
+.workshop/connect-host.sh --opencode-providers
 ```
+
+Run OpenCode with `workshop run dev -- opencode`.
 
 Shell into the Workshop with `workshop shell dev`.
 
