@@ -8,7 +8,7 @@
 # classic (desktop) UI after a game is closed, with no single reliable
 # trigger identified upstream.
 #
-# This watchdog is only started (by desktop-launch) while gamepadui=true.
+# This watchdog is only started by steam-launch while gamepadui=true.
 # It polls visible Steam windows and, if the classic Desktop UI appears
 # to have taken over (a decorated window smaller than the full display,
 # as opposed to GamepadUI/Big Picture which always renders borderless
