@@ -1,4 +1,4 @@
 #!/bin/bash
 
-glxinfo | grep "direct rendering: Yes" 2>&1> /dev/null
+{ glxinfo | grep "direct rendering: Yes" >/dev/null; } 2>&1
 exit $?
