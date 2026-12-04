@@ -235,47 +235,7 @@ parts:
       - usr/lib/*/pulseaudio
       - usr/share/alsa
 
-  ninja:
-    plugin: nil
-    source: https://github.com/ninja-build/ninja.git
-    source-tag: "v1.13.2"
-    override-build: |
-      rm -rf build
-      rm -f ninja
-      rm -f ninja_bootstrap
-      sed -i 's_^#!/usr/bin/env python$_#!/usr/bin/env python3_g' configure.py
-      ./configure.py --bootstrap
-      mv ninja ninja_bootstrap
-      rm -rf build
-      ./ninja_bootstrap
-      rm -f ninja_bootstrap
-      mkdir -p $CRAFT_PART_INSTALL/usr/bin
-      mv ninja $CRAFT_PART_INSTALL/usr/bin/
-    build-packages:
-      - python3
-    prime:
-      - -*
-
-  meson-deps:
-    after: [ninja]
-    plugin: nil
-    source: https://github.com/mesonbuild/meson.git
-    source-tag: "1.12.1"
-    override-build: |
-      /usr/bin/python3 -m pip install . --break-system-packages
-      mkdir -p $CRAFT_PART_INSTALL/usr/lib/python3/dist-packages
-      rm -rf $CRAFT_PART_INSTALL/usr/lib/python3/dist-packages/meson*
-      /usr/bin/python3 -m pip install --target=$CRAFT_PART_INSTALL/usr .
-      mv $CRAFT_PART_INSTALL/usr/meson* $CRAFT_PART_INSTALL/usr/lib/python3/dist-packages/
-      sed -i "s%^#!/usr/bin/python3$%#!/usr/bin/env python3%g" /usr/local/bin/meson
-      sed -i "s%^#!/usr/bin/python3$%#!/usr/bin/env python3%g" $CRAFT_PART_INSTALL/usr/bin/meson
-    build-packages:
-      - python3-pip
-    prime:
-      - -*
-
   mangohud:
-    after: [meson-deps]
     source: https://github.com/flightlessmango/MangoHud.git
     source-tag: "v0.8.4"
     plugin: meson
@@ -291,6 +251,8 @@ parts:
       - --libdir=lib/i386-linux-gnu/mangohud
       - -Dappend_libdir_mangohud=false
     build-packages:
+      - meson
+      - ninja-build
       - gcc
       - gcc-multilib
       - g++
@@ -315,7 +277,7 @@ parts:
         sed -i 's|MANGOHUD_LIB_NAME="/usr/\\$LIB/libMangoHud_shim.so"|MANGOHUD_LIB_NAME="/usr/lib/x86_64-linux-gnu/mangohud/libMangoHud_shim.so"|' $CRAFT_PART_INSTALL/usr/bin/mangohud
 
   mangohud64:
-    after: [meson-deps, mangohud]
+    after: [mangohud]
     source: https://github.com/flightlessmango/MangoHud.git
     source-tag: "v0.8.4"
     plugin: meson
@@ -323,6 +285,9 @@ parts:
       snap/steam/current/usr: usr
     build-environment:
       - CXXFLAGS: -include sstream
+    build-packages:
+      - meson
+      - ninja-build
     meson-parameters:
       - --prefix=/usr
       - --libdir=lib/x86_64-linux-gnu/mangohud
@@ -335,7 +300,6 @@ parts:
       - -usr/share/man/man1/mangohud.1
 
   gamemode:
-    after: [meson-deps]
     source: https://github.com/FeralInteractive/gamemode.git
     source-tag: "1.8.2"
     plugin: meson
@@ -349,6 +313,8 @@ parts:
       - --prefix=/usr
       - --libdir=lib/i386-linux-gnu
     build-packages:
+      - meson
+      - ninja-build
       - libsystemd-dev:i386
       - systemd-dev
       - libdbus-1-dev:i386
@@ -359,7 +325,7 @@ parts:
       - usr/lib/*/libinih.so.*
 
   gamemode64:
-    after: [meson-deps, gamemode]
+    after: [gamemode]
     source: https://github.com/FeralInteractive/gamemode.git
     source-tag: "1.8.2"
     plugin: meson
@@ -369,6 +335,8 @@ parts:
       - --prefix=/usr
       - --libdir=lib/x86_64-linux-gnu
     build-packages:
+      - meson
+      - ninja-build
       - libsystemd-dev
       - systemd-dev
       - libdbus-1-dev
