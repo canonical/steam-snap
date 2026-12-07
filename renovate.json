@@ -10,10 +10,10 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Update source tags in Snapcraft parts",
+      "description": "Update Snapcraft parts",
       "managerFilePatterns": ["/^snap\/snapcraft\\.yaml$/"],
       "matchStrings": [
-        "(?:^|\\r?\\n)[ \\t]+source:[ \\t]+['\"]?https://github\\.com/(?<depName>[\\w.-]+/[\\w.-]+?)(?:\\.git)?['\"]?[ \\t]*(?:#[^\\r\\n]*)?\\r?\\n[ \\t]+source-tag:[ \\t]+['\"]?(?<currentValue>[^\\s'\"#]+)"
+        "\\n +source: https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git\\s+source-tag: ['\"]?(?<currentValue>[^'\"\\s#]+)"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver"
