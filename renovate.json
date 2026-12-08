@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "minimumReleaseAge": "3 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "osvVulnerabilityAlerts": true,
+  "commitMessagePrefix": "chore(deps): ",
+  "prCreation": "not-pending",
+  "internalChecksAsSuccess": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Snapcraft parts",
+      "managerFilePatterns": ["/^snap\/snapcraft\\.yaml$/"],
+      "matchStrings": [
+        "\\n +source: https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)\\.git\\s+source-tag: ['\"]?(?<currentValue>[^'\"\\s#]+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver"
+    }
+  ]
+}
