@@ -54,7 +54,7 @@ find "$SNAP_REAL_HOME/.local/share/applications/" -type l -lname "$SNAP_REAL_HOM
 # Autostart integration          #
 ##################################
 # Steam stores the `.desktop` file into $SNAP_USER_COMMON/.config/autostart.
-# The `autostart` component in `snapcraft.yaml` expects it in $SNAP_USER_COMMON/.config/autostart
+# The `autostart` component in `snapcraft.yaml` expects it in $SNAP_USER_DATA/.config/autostart
 mkdir -p "$SNAP_USER_DATA/.config/"
 ln -sfn "$SNAP_USER_COMMON/.config/autostart" "$SNAP_USER_DATA/.config/autostart"
 
