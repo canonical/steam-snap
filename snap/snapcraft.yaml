@@ -596,6 +596,7 @@ apps:
       - fuse-support
       - steam-support
       - removable-media
+      - udisks2
       - upower-observe
       - uinput
   report:
