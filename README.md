@@ -65,6 +65,10 @@ host with `sudo snap install steam_*.snap --dangerous`.
 To debug the snap, run `.workshop/connect-host.sh` (requires `yq`) to attach the
 host Steam snap directories read-only.
 
+Inside the VM, `/host/snap/steam/current` and
+`/host/snap/gaming-graphics-core26/current` expose the revisions selected by the
+host's `current` symlinks when the script last ran. Other revisions are not shared.
+
 To also copy your OpenCode settings into the
 [SDK's persistent config mount](https://github.com/canonical/opencode-sdk#opencode-config),
 use one of these options (they start the VM if needed). The copy overwrites

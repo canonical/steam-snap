@@ -39,9 +39,10 @@ Workshop.
   The snap appears in the checkout root. The developer installs and tests it on
   the host; do not install it or run Steam in the VM.
 - After the developer runs `.workshop/connect-host.sh`, inspect read-only host
-  data at `/host/home/snap/steam`, `/host/var/snap/steam`, `/host/snap/steam`,
-  and `/host/snap/gaming-graphics-core26`. Treat Steam settings and logs as
-  potentially sensitive and do not include credentials in reports.
+  data at `/host/home/snap/steam`, `/host/var/snap/steam`,
+  `/host/snap/steam/current`, and `/host/snap/gaming-graphics-core26/current`.
+  Treat Steam settings and logs as potentially sensitive and do not include
+  credentials in reports.
 
 ### Runtime paths
 

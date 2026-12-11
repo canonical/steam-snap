@@ -54,7 +54,8 @@ mount_source() {
 mount_steam() {
     local plug=$1
     local source=$2
-    local current
+    local snap_root=${3-}
+    local current revision
     local backing="$mount_dir/snapcraft/$plug"
     if [[ ! -d "$source" ]]; then
         printf 'Skipping missing host directory: %s\n' "$source" >&2
@@ -62,16 +63,31 @@ mount_steam() {
     fi
     current=$(mount_source snapcraft "$plug")
     [[ $current != "$source" ]] || return 0
-    if [[ $current != "$backing" ]]; then
-        printf 'Unexpected mount source for snapcraft:%s; check workshop info dev.\n' "$plug" >&2
-        return 1
-    fi
-    # Remount can rename the old source over an empty host directory. Removing
-    # the placeholder first triggers Workshop's "using existing directory" warning.
-    if [[ -e "$backing" || -L "$backing" ]]; then
-        rmdir -- "$backing"
+    if [[ $current == "$backing" ]]; then
+        # Remove only the placeholder so Workshop uses the existing host source.
+        if [[ -e "$backing" || -L "$backing" ]]; then
+            rmdir -- "$backing"
+        fi
+    else
+        revision=${current#"$snap_root/"}
+        if [[ -z $snap_root || $current != "$snap_root/"* || ! $revision =~ ^x?[0-9]+$ ]]; then
+            printf 'Unexpected mount source for snapcraft:%s; check workshop info dev.\n' "$plug" >&2
+            return 1
+        fi
     fi
     workshop remount "dev/snapcraft:$plug" "$source"
+}
+
+mount_snap_revision() {
+    local plug=$1
+    local snap_root=$2
+    local source
+    # Sharing the parent directory does not expose nested snap revision mounts.
+    if ! source=$(readlink -e -- "$snap_root/current") || [[ ! -f $source/meta/snap.yaml ]]; then
+        printf 'Skipping missing host snap revision: %s/current\n' "$snap_root" >&2
+        return 0
+    fi
+    mount_steam "$plug" "$source" "$snap_root"
 }
 
 require_opencode_mount() {
@@ -102,8 +118,11 @@ copy_config() (
 
 mount_steam steam-user "$HOME/snap/steam"
 mount_steam steam-data /var/snap/steam
-mount_steam steam-snap /snap/steam
-mount_steam gaming-graphics /snap/gaming-graphics-core26
+mount_snap_revision steam-snap /snap/steam
+mount_snap_revision gaming-graphics /snap/gaming-graphics-core26
+
+echo "Mounted host snap directories"
+echo "Re-run this script each time you install a new revision of Steam or gaming-graphics"
 
 [[ -n $mode ]] || exit 0
 

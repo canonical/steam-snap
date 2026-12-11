@@ -18,11 +18,11 @@ sdks:
         read-only: true
       steam-snap:
         interface: mount
-        workshop-target: /host/snap/steam
+        workshop-target: /host/snap/steam/current
         read-only: true
       gaming-graphics:
         interface: mount
-        workshop-target: /host/snap/gaming-graphics-core26
+        workshop-target: /host/snap/gaming-graphics-core26/current
         read-only: true
 actions:
   pack: |
