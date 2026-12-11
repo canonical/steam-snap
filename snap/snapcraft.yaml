@@ -37,6 +37,8 @@ layout:
     bind: $SNAP/usr/lib/steam
   /usr/share/zenity:
     bind: $SNAP/usr/share/zenity
+  /usr/share/applications/steam.desktop:
+    bind-file: $SNAP/usr/share/applications/steam.desktop
   /usr/libexec/glycin-loaders:
     bind: $SNAP/usr/libexec/glycin-loaders
   # https://discourse.ubuntu.com/t/the-graphics-core20-snap-interface/23000
@@ -561,6 +563,7 @@ apps:
   steam:
     command-chain: [snap/command-chain/alsa-launch, bin/desktop-launch]
     command: bin/steam-launch
+    autostart: steam.desktop
     environment:
       HOME: $SNAP_USER_COMMON
       #LIBGL_DEBUG: verbose
