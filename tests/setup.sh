@@ -12,6 +12,6 @@ cd "$(dirname "$0")"
 
 # --dangerous installs don't auto-connect.
 sudo snap connect steam:gaming-graphics-core26 gaming-graphics-core26:gaming-graphics-core26
-for plug in shmem camera desktop desktop-legacy wayland home x11 gsettings hardware-observe system-observe joystick network network-bind network-manager opengl audio-playback audio-record screen-inhibit-control process-control bluez network-control fuse-support steam-support removable-media upower-observe uinput; do
+for plug in shmem camera desktop desktop-legacy wayland home x11 gsettings hardware-observe system-observe joystick network network-bind network-manager opengl audio-playback audio-record screen-inhibit-control process-control bluez network-control fuse-support steam-support removable-media udisks2 upower-observe uinput; do
   sudo snap connect "steam:$plug"
 done
