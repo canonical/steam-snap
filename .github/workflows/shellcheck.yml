@@ -16,4 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run ShellCheck
-        run: shellcheck src/desktop-launch src/glxgears src/glxinfo src/steam-launch src/steam-snap.sh src/vkcube src/vulkaninfo tests/setup.sh tests/setup-display.sh tests/glx tests/vulkan tests/run.sh
+        run: shellcheck src/desktop-launch src/glxgears src/glxinfo src/steam-launch src/steam-snap.sh src/vkcube src/vulkaninfo tests/setup.sh tests/setup-display.sh tests/glx tests/vulkan tests/run.sh .workshop/connect-host.sh
