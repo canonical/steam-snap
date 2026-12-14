@@ -19,7 +19,7 @@ fi
 # Usage: ensure_dir_exists <path> [<mkdir-options>]...
 #
 function ensure_dir_exists() {
-  [ -d "$1" ] ||  mkdir -p "$@"
+  [ -d "$1" ] || mkdir -p "$@"
 }
 
 # shellcheck source=/dev/null
@@ -39,10 +39,10 @@ chmod 700 "$XDG_CONFIG_HOME"
 
 # If the user has modified their user-dirs settings, force an update
 if [[ -f "$XDG_CONFIG_HOME/user-dirs.dirs.md5sum" ]]; then
-  if [[ "$(md5sum < "$SNAP_REAL_HOME/.config/user-dirs.dirs")" != "$(cat "$XDG_CONFIG_HOME/user-dirs.dirs.md5sum")" ||
-        ( -f "$XDG_CONFIG_HOME/user-dirs.locale.md5sum" &&
-          "$(md5sum < "$SNAP_REAL_HOME/.config/user-dirs.locale")" != "$(cat "$XDG_CONFIG_HOME/user-dirs.locale.md5sum")" )
-  ]]; then
+  if [[ "$(md5sum <"$SNAP_REAL_HOME/.config/user-dirs.dirs")" != "$(cat "$XDG_CONFIG_HOME/user-dirs.dirs.md5sum")" ||
+  (-f "$XDG_CONFIG_HOME/user-dirs.locale.md5sum" &&
+  "$(md5sum <"$SNAP_REAL_HOME/.config/user-dirs.locale")" != "$(cat "$XDG_CONFIG_HOME/user-dirs.locale.md5sum")") ]] \
+    ; then
     needs_update=true
   fi
 else
@@ -83,7 +83,7 @@ function prepend_dir() {
   local -n var="$1"
   local dir="$2"
   # We can't check if the dir exists when the dir contains variables
-  if [[ "$dir" == *"\$"*  || -d "$dir" ]]; then
+  if [[ "$dir" == *"\$"* || -d "$dir" ]]; then
     export "${!var}=${dir}${var:+:$var}"
   fi
 }
@@ -92,7 +92,7 @@ function append_dir() {
   local -n var="$1"
   local dir="$2"
   # We can't check if the dir exists when the dir contains variables
-  if [[ "$dir" == *"\$"*  || -d "$dir" ]]; then
+  if [[ "$dir" == *"\$"* || -d "$dir" ]]; then
     export "${!var}=${var:+$var:}${dir}"
   fi
 }
@@ -101,11 +101,10 @@ function append_file() {
   local -n var="$1"
   local file="$2"
   # We can't check if the file exists when the path contains variables
-  if [[ "$file" == *"\$"*  || -e "$file" ]]; then
+  if [[ "$file" == *"\$"* || -e "$file" ]]; then
     export "${!var}=${var:+$var:}${file}"
   fi
 }
-
 
 function strip_unreachable_dirs() {
   local -n var=$1
@@ -117,7 +116,7 @@ function strip_unreachable_dirs() {
     # Just checking existence and the `x` bit isn't enough
     # we need to see if we can actually `ls` it because of apparmor
     # quirks
-    if ls "$d" > /dev/null 2>&1; then
+    if ls "$d" >/dev/null 2>&1; then
       append_dir tmp "$d"
     else
       echo "INFO: filtering $d out of ${!var} because it is unreachable"
@@ -152,20 +151,20 @@ append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/usr/lib/x86_64-linux-gnu/mesa-
 # append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/x86_64-linux-gnu/mesa"
 # append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/x86_64-linux-gnu/mesa-egl"
 
-append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/$ARCH"
-append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/x86_64-linux-gnu"
+append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/graphics/mesa-2604/usr/lib/$ARCH"
+append_dir LD_LIBRARY_PATH "$SNAP_DESKTOP_RUNTIME/graphics/mesa-2604/usr/lib/x86_64-linux-gnu"
 
 # Tell libGL and libva where to find the drivers
 export LIBGL_DRIVERS_PATH="$SNAP_DESKTOP_RUNTIME/usr/lib/$ARCH/dri"
 append_dir LIBGL_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/usr/lib/x86_64-linux-gnu/dri"
-append_dir LIBGL_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/$ARCH/dri"
-append_dir LIBGL_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/x86_64-linux-gnu/dri"
+append_dir LIBGL_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/mesa-2604/usr/lib/$ARCH/dri"
+append_dir LIBGL_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/dri"
 append_dir LD_LIBRARY_PATH "$LIBGL_DRIVERS_PATH"
 
 append_dir LIBVA_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/usr/lib/$ARCH/dri"
 append_dir LIBVA_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/usr/lib/x86_64-linux-gnu/dri"
-append_dir LIBVA_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/$ARCH/dri"
-append_dir LIBVA_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/usr/lib/x86_64-linux-gnu/dri"
+append_dir LIBVA_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/mesa-2604/usr/lib/$ARCH/dri"
+append_dir LIBVA_DRIVERS_PATH "$SNAP_DESKTOP_RUNTIME/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/dri"
 
 # Set where the VDPAU drivers are located
 export VDPAU_DRIVER_PATH="/usr/lib/$ARCH/vdpau/"
@@ -178,7 +177,7 @@ fi
 # Export Vulkan ICD filename paths
 unset VK_ICD_FILENAMES
 append_file VK_ICD_FILENAMES "/var/lib/snapd/lib/vulkan/icd.d/nvidia_icd.json"
-for _f in "$SNAP"/graphics/usr/share/vulkan/icd.d/*_icd*.json; do
+for _f in "$SNAP"/graphics/mesa-2604/usr/share/vulkan/icd.d/*_icd*.json; do
   append_file VK_ICD_FILENAMES "$_f"
 done
 unset _f
@@ -254,31 +253,31 @@ append_dir LOCPATH "$SNAP_DESKTOP_RUNTIME/usr/lib/locale"
 # (to any non-empty value) to skip that logic entirely.
 wayland_available=false
 if [[ -n "$XDG_RUNTIME_DIR" && -z "$DISABLE_WAYLAND" ]]; then
-    wdisplay="wayland-0"
-    if [ -n "$WAYLAND_DISPLAY" ]; then
-        wdisplay="$WAYLAND_DISPLAY"
+  wdisplay="wayland-0"
+  if [ -n "$WAYLAND_DISPLAY" ]; then
+    wdisplay="$WAYLAND_DISPLAY"
+  fi
+  wayland_sockpath="$XDG_RUNTIME_DIR/../$wdisplay"
+  wayland_snappath="$XDG_RUNTIME_DIR/$wdisplay"
+  if [ -S "$wayland_sockpath" ]; then
+    # if running under wayland, use it
+    #export WAYLAND_DEBUG=1
+    # shellcheck disable=SC2034
+    wayland_available=true
+    # create the compat symlink for now
+    if [ ! -e "$wayland_snappath" ]; then
+      ln -s "$wayland_sockpath" "$wayland_snappath"
     fi
-    wayland_sockpath="$XDG_RUNTIME_DIR/../$wdisplay"
-    wayland_snappath="$XDG_RUNTIME_DIR/$wdisplay"
-    if [ -S "$wayland_sockpath" ]; then
-        # if running under wayland, use it
-        #export WAYLAND_DEBUG=1
-        # shellcheck disable=SC2034
-        wayland_available=true
-        # create the compat symlink for now
-        if [ ! -e "$wayland_snappath" ]; then
-            ln -s "$wayland_sockpath" "$wayland_snappath"
-        fi
-    fi
+  fi
 fi
 
 # Make PulseAudio socket available inside the snap-specific $XDG_RUNTIME_DIR
 if [ -n "$XDG_RUNTIME_DIR" ]; then
-    pulsenative="pulse/native"
-    pulseaudio_sockpath="$XDG_RUNTIME_DIR/../$pulsenative"
-    if [ -S "$pulseaudio_sockpath" ]; then
-        export PULSE_SERVER="unix:${pulseaudio_sockpath}"
-    fi
+  pulsenative="pulse/native"
+  pulseaudio_sockpath="$XDG_RUNTIME_DIR/../$pulsenative"
+  if [ -S "$pulseaudio_sockpath" ]; then
+    export PULSE_SERVER="unix:${pulseaudio_sockpath}"
+  fi
 fi
 
 # Tell Pipewire where to find its configuration and plugins
@@ -287,7 +286,7 @@ export PIPEWIRE_MODULE_DIR="$SNAP_DESKTOP_RUNTIME/usr/lib/$ARCH/pipewire-0.3"
 export SPA_PLUGIN_DIR="$SNAP_DESKTOP_RUNTIME/usr/lib/$ARCH/spa-0.2"
 
 # Keep an array of data dirs, for looping through them
-IFS=':' read -r -a data_dirs_array <<< "$XDG_DATA_DIRS"
+IFS=':' read -r -a data_dirs_array <<<"$XDG_DATA_DIRS"
 
 if [ "$needs_update" = true ]; then
   rm -rf "$XDG_DATA_HOME"/{themes,.themes}
@@ -311,7 +310,7 @@ append_dir GTK_PATH "$SNAP_DESKTOP_RUNTIME/usr/lib/$ARCH/gtk-3.0"
 ###############################
 
 # shellcheck disable=SC2154
-[ "$needs_update" = true ] && echo "SNAP_DESKTOP_LAST_REVISION=$SNAP_REVISION" > "$SNAP_USER_DATA/.last_revision"
+[ "$needs_update" = true ] && echo "SNAP_DESKTOP_LAST_REVISION=$SNAP_REVISION" >"$SNAP_USER_DATA/.last_revision"
 
 # Copy the yaru into place so it's available at runtime
 ensure_dir_exists "$XDG_DATA_HOME/Steam/skins"

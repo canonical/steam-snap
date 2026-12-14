@@ -8,8 +8,8 @@
 ################
 
 # The splash uses X11 and needs 64-bit libraries ahead of Steam's i386 ones.
-LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
-    GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
+LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
+  GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
 disown
 
 ######################################
@@ -24,19 +24,19 @@ find "$SNAP_REAL_HOME/.local/share/applications/" -type l -lname "$SNAP_USER_COM
 find "$SNAP_REAL_HOME/.local/share/icons/hicolor/" -type l -lname "$SNAP_USER_COMMON/.local/share/icons/hicolor/*" -delete
 
 if [ -d "$SNAP_USER_COMMON/Desktop" ] && [ ! -L "$SNAP_USER_COMMON/Desktop" ]; then
-    for file in "$SNAP_USER_COMMON/Desktop/"*.desktop; do
-        if [ -e "$file" ]; then
-            cp -f "$file" "$DESKTOP_PATH/"
-        fi
-    done
+  for file in "$SNAP_USER_COMMON/Desktop/"*.desktop; do
+    if [ -e "$file" ]; then
+      cp -f "$file" "$DESKTOP_PATH/"
+    fi
+  done
 fi
 
 if [ -d "$SNAP_USER_COMMON/.local/share/icons" ] && [ ! -L "$SNAP_USER_COMMON/.local/share/icons" ]; then
-    cp -rf "$SNAP_USER_COMMON/.local/share/icons" "$SNAP_REAL_HOME/.local/share/"
+  cp -rf "$SNAP_USER_COMMON/.local/share/icons" "$SNAP_REAL_HOME/.local/share/"
 fi
 
 if [ -d "$SNAP_USER_COMMON/.local/share/applications" ] && [ ! -L "$SNAP_USER_COMMON/.local/share/applications" ]; then
-    cp -rf "$SNAP_USER_COMMON/.local/share/applications" "$SNAP_REAL_HOME/.local/share/"
+  cp -rf "$SNAP_USER_COMMON/.local/share/applications" "$SNAP_REAL_HOME/.local/share/"
 fi
 
 rm -r "$SNAP_USER_COMMON"/Desktop
@@ -69,10 +69,10 @@ ln -sfn "$SNAP_USER_COMMON/.config/autostart" "$SNAP_USER_DATA/.config/autostart
 # useful for handheld and console setups
 GAMEPADUI_WATCHDOG_PID=""
 if [ "$(snapctl get gamepadui 2>/dev/null)" = "true" ]; then
-    export SteamDeck=1
-    set -- "$@" -gamepadui
-    "$SNAP/bin/gamepadui-watchdog" &
-    GAMEPADUI_WATCHDOG_PID=$!
+  export SteamDeck=1
+  set -- "$@" -gamepadui
+  "$SNAP/bin/gamepadui-watchdog" &
+  GAMEPADUI_WATCHDOG_PID=$!
 fi
 
 #############
@@ -87,7 +87,7 @@ status=$?
 ###########
 
 if [ -n "$GAMEPADUI_WATCHDOG_PID" ]; then
-    kill "$GAMEPADUI_WATCHDOG_PID" 2>/dev/null
+  kill "$GAMEPADUI_WATCHDOG_PID" 2>/dev/null
 fi
 
 killall -q steam-runtime-launcher-service

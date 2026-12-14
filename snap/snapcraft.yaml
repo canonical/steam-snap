@@ -43,9 +43,9 @@ layout:
     bind: $SNAP/usr/libexec/glycin-loaders
   # https://discourse.ubuntu.com/t/the-graphics-core20-snap-interface/23000
   /usr/share/drirc.d:
-    bind: $SNAP/graphics/usr/share/drirc.d
+    bind: $SNAP/graphics/mesa-2604/usr/share/drirc.d
   /usr/share/glvnd/egl_vendor.d:
-    bind: $SNAP/graphics/usr/share/glvnd/egl_vendor.d
+    bind: $SNAP/graphics/mesa-2604/usr/share/glvnd/egl_vendor.d
   /usr/lib/x86_64-linux-gnu/alsa-lib:
     bind: $SNAP/usr/lib/x86_64-linux-gnu/alsa-lib
   /usr/share/alsa:
@@ -56,29 +56,29 @@ layout:
     # $SNAP/usr/share/X11/xkb is a symlink
     bind: $SNAP/usr/share/xkeyboard-config-2
   /usr/lib/x86_64-linux-gnu/libvulkan_intel.so:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libvulkan_intel.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libvulkan_intel.so
   /usr/lib/i386-linux-gnu/libvulkan_intel.so:
-    symlink: $SNAP/graphics/usr/lib/i386-linux-gnu/libvulkan_intel.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/i386-linux-gnu/libvulkan_intel.so
   /usr/lib/x86_64-linux-gnu/libvulkan_lvp.so:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so
   /usr/lib/i386-linux-gnu/libvulkan_lvp.so:
-    symlink: $SNAP/graphics/usr/lib/i386-linux-gnu/libvulkan_lvp.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/i386-linux-gnu/libvulkan_lvp.so
   /usr/lib/x86_64-linux-gnu/libvulkan_radeon.so:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libvulkan_radeon.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libvulkan_radeon.so
   /usr/lib/i386-linux-gnu/libvulkan_radeon.so:
-    symlink: $SNAP/graphics/usr/lib/i386-linux-gnu/libvulkan_radeon.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/i386-linux-gnu/libvulkan_radeon.so
   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
   /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0.1.0
   /usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
   /usr/lib/x86_64-linux-gnu/libxcb.so:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
-  /usr/lib/x86_64-linux-gnu/libxcb.so.1:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
+  /usr/lib/x86_64-linux-gnu/mesa-2604/libxcb.so.1:
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/libxcb.so.1.1.0
   /usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so:
-    symlink: $SNAP/graphics/usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so
+    symlink: $SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/gbm/dri_gbm.so
   /etc/ld.so.cache:
     bind-file: $SNAP_DATA/etc/ld.so.cache
   /etc/fonts:
@@ -92,7 +92,7 @@ plugs:
   gaming-graphics-core26:
     interface: content
     target: $SNAP/graphics
-    default-provider: gaming-graphics-core26
+    default-provider: mesa-2604
   gtk-3-themes:
     interface: content
     target: $SNAP/share/themes
@@ -136,8 +136,8 @@ hooks:
       - opengl
 
 environment:
-  LD_LIBRARY_PATH: $SNAP/graphics/usr/lib/i386-linux-gnu:$SNAP/graphics/usr/lib:$SNAP/usr/lib/i386-linux-gnu:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/i386-linux-gnu:$SNAP/usr/lib/i386-linux-gnu/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-  LIBGL_DRIVERS_PATH: $SNAP/graphics/usr/lib/i386-linux-gnu/dri:$SNAP/graphics/usr/lib/x86_64-linux-gnu/dri:${LIBGL_DRIVERS_PATH:+:$LIBGL_DRIVERS_PATH}
+  LD_LIBRARY_PATH: $SNAP/graphics/mesa-2604/usr/lib/i386-linux-gnu:$SNAP/graphics/mesa-2604/usr/lib:$SNAP/usr/lib/i386-linux-gnu:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/i386-linux-gnu:$SNAP/usr/lib/i386-linux-gnu/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+  LIBGL_DRIVERS_PATH: $SNAP/graphics/mesa-2604/usr/lib/i386-linux-gnu/dri:$SNAP/graphics/mesa-2604/usr/lib/x86_64-linux-gnu/dri:${LIBGL_DRIVERS_PATH:+:$LIBGL_DRIVERS_PATH}
   GI_TYPELIB_PATH: $SNAP/usr/lib/x86_64-linux-gnu/girepository-1.0
   PYTHONPATH: $SNAP/usr/lib/python3/dist-packages
 
@@ -313,8 +313,8 @@ parts:
     stage-packages:
       - libxkbcommon0:i386
     override-build: |
-        craftctl default
-        sed -i 's|MANGOHUD_LIB_NAME="/usr/\\$LIB/libMangoHud_shim.so"|MANGOHUD_LIB_NAME="/usr/lib/x86_64-linux-gnu/mangohud/libMangoHud_shim.so"|' $CRAFT_PART_INSTALL/usr/bin/mangohud
+      craftctl default
+      sed -i 's|MANGOHUD_LIB_NAME="/usr/\\$LIB/libMangoHud_shim.so"|MANGOHUD_LIB_NAME="/usr/lib/x86_64-linux-gnu/mangohud/libMangoHud_shim.so"|' $CRAFT_PART_INSTALL/usr/bin/mangohud
 
   mangohud64:
     after: [meson-deps, mangohud]
