@@ -3,14 +3,22 @@
 # This script is responsible for launching Steam itself, and will not run in a --shell
 # environment.
 
+for arg in "$@"; do
+  case "$arg" in
+  -silent-autostart) SILENT_AUTOSTART="true" ;;
+  esac
+done
+
 ################
 # Steam Splash #
 ################
 
 # The splash uses X11 and needs 64-bit libraries ahead of Steam's i386 ones.
-LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
-    GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
-disown
+if ! $SILENT_AUTOSTART; then
+  LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
+      GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
+  disown
+fi
 
 ######################################
 # Adjustments to shortcuts and icons #
@@ -80,12 +88,34 @@ if [ "$(snapctl get gamepadui 2>/dev/null)" = "true" ]; then
     GAMEPADUI_WATCHDOG_PID=$!
 fi
 
+
+############################
+# Silent Autostart Runtime #
+############################
+if [[ "$SILENT_AUTOSTART" = "true" ]]; then
+  set -- -silent -nofriendsui -nochatui "$@"
+fi
+
 #############
 # Run Steam #
 #############
 
 "$SNAP/usr/lib/steam/bin_steam.sh" -no-cef-sandbox "$@"
 status=$?
+
+##########################
+# Silent Autostart Setup #
+##########################
+# This goes at the end so that we can modify the file after its created
+# which could happen at any point during steam running
+
+if [[ "$(snapctl get silent-autostart 2>/dev/null)" = "true" ]]; then
+  # Add the silent-autostart argument
+  sed -i 's|^Exec=/usr/bin/steam %U$|Exec=/usr/bin/steam %U -silent-autostart|' "$autostart_dir/steam.desktop" 2>/dev/null
+else
+  # Remove the silent-autostart argument
+  sed -i 's|^Exec=/usr/bin/steam %U -silent-autostart$|Exec=/usr/bin/steam %U|' "$autostart_dir/steam.desktop" 2>/dev/null
+fi
 
 ###########
 # Cleanup #
