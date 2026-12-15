@@ -3,14 +3,41 @@
 # This script is responsible for launching Steam itself, and will not run in a --shell
 # environment.
 
+##############################
+# Direct game launch (quiet) #
+##############################
+
+# When a game is launched directly and no Steam instance is running yet,
+# keep the Steam UI out of the way (no splash, no library window) and shut
+# Steam down once the game exits. If Steam was already running, leave it
+# (and its UI) alone.
+APPID=""
+prev=""
+for arg in "$@"; do
+    case "$prev" in
+        -applaunch) APPID="$arg" ;;
+    esac
+    case "$arg" in
+        steam://rungameid/*) APPID="${arg#steam://rungameid/}"; APPID="${APPID%%[!0-9]*}" ;;
+    esac
+    prev="$arg"
+done
+
+DIRECT_LAUNCH=false
+if [ -n "$APPID" ] && ! pgrep -x steam >/dev/null 2>&1; then
+    DIRECT_LAUNCH=true
+fi
+
 ################
 # Steam Splash #
 ################
 
 # The splash uses X11 and needs 64-bit libraries ahead of Steam's i386 ones.
-LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
-    GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
-disown
+if ! $DIRECT_LAUNCH; then
+    LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
+        GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
+    disown
+fi
 
 ######################################
 # Adjustments to shortcuts and icons #
@@ -69,10 +96,34 @@ ln -sfn "$SNAP_USER_COMMON/.config/autostart" "$SNAP_USER_DATA/.config/autostart
 # useful for handheld and console setups
 GAMEPADUI_WATCHDOG_PID=""
 if [ "$(snapctl get gamepadui 2>/dev/null)" = "true" ]; then
-    export SteamDeck=1
-    set -- "$@" -gamepadui
-    "$SNAP/bin/gamepadui-watchdog" &
-    GAMEPADUI_WATCHDOG_PID=$!
+    # A direct game launch has no UI to show: -gamepadui would put Steam's
+    # fullscreen window up regardless of -silent, and the watchdog would
+    # bring Big Picture back.
+    if ! $DIRECT_LAUNCH; then
+        set -- "$@" -gamepadui
+        "$SNAP/bin/gamepadui-watchdog" &
+        GAMEPADUI_WATCHDOG_PID=$!
+    fi
+fi
+
+GAME_MONITOR_PID=""
+if $DIRECT_LAUNCH; then
+    set -- -silent -nofriendsui -nochatui "$@"
+    (
+        # Wait for the game to start (up to 5 minutes, to allow for updates)
+        for _ in $(seq 300); do
+            pgrep -f "SteamLaunch AppId=$APPID" >/dev/null 2>&1 && break
+            sleep 1
+        done
+        # Wait until no game launched by this Steam instance is running
+        while :; do
+            while pgrep -f "SteamLaunch AppId=" >/dev/null 2>&1; do sleep 2; done
+            sleep 5
+            pgrep -f "SteamLaunch AppId=" >/dev/null 2>&1 || break
+        done
+        "$SNAP/usr/lib/steam/bin_steam.sh" -shutdown >/dev/null 2>&1
+    ) &
+    GAME_MONITOR_PID=$!
 fi
 
 #############
@@ -85,6 +136,10 @@ status=$?
 ###########
 # Cleanup #
 ###########
+
+if [ -n "$GAME_MONITOR_PID" ]; then
+    kill "$GAME_MONITOR_PID" 2>/dev/null
+fi
 
 if [ -n "$GAMEPADUI_WATCHDOG_PID" ]; then
     kill "$GAMEPADUI_WATCHDOG_PID" 2>/dev/null
