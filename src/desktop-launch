@@ -51,8 +51,9 @@ else
 fi
 
 # If the user has saves in the old $SNAP_USER_DATA/.config, move them
-# to $SNAP_USER_COMMON/.config
-if [[ -d $SNAP_USER_DATA/.config ]]; then
+# to $SNAP_USER_COMMON/.config, unless it only contains the autostart
+# symlink created by steam-launch.
+if [[ -d $SNAP_USER_DATA/.config && ! -L $SNAP_USER_DATA/.config/autostart ]]; then
   mv -n "$SNAP_USER_DATA"/.config/* "$XDG_CONFIG_HOME"
   rm -r "$SNAP_USER_DATA"/.config
 fi
