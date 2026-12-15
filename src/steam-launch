@@ -57,9 +57,14 @@ find "$SNAP_REAL_HOME/.local/share/icons/" -type l -lname "$SNAP_REAL_HOME/.loca
 # Autostart integration          #
 ##################################
 # Steam stores the `.desktop` file into $SNAP_USER_COMMON/.config/autostart.
-# The `autostart` component in `snapcraft.yaml` expects it in $SNAP_USER_DATA/.config/autostart
-mkdir -p "$SNAP_USER_DATA/.config/"
-ln -sfn "$SNAP_USER_COMMON/.config/autostart" "$SNAP_USER_DATA/.config/autostart"
+# The `autostart` component in `snapcraft.yaml` expects it in $SNAP_USER_DATA/.config/autostart.
+autostart_dir="$SNAP_USER_COMMON/.config/autostart"
+# Clean up a broken self-symlink left by older builds.
+if [ -L "$autostart_dir" ] && [ ! -d "$autostart_dir" ]; then
+    rm -f "$autostart_dir"
+fi
+mkdir -p "$autostart_dir" "$SNAP_USER_DATA/.config"
+ln -sfn "$autostart_dir" "$SNAP_USER_DATA/.config/autostart"
 
 "$SNAP/bin/nvidia32" &
 
