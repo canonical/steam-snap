@@ -19,7 +19,7 @@ for arg in "$@"; do
     esac
     case "$arg" in
         steam://rungameid/*) APPID="${arg#steam://rungameid/}"; APPID="${APPID%%[!0-9]*}" ;;
-        -silent-autostart) SILENT_AUTOSTART="true" ;;
+        -silent-autostart) SILENT_AUTOSTART=true ;;
     esac
     prev="$arg"
 done
@@ -35,9 +35,9 @@ fi
 
 # The splash uses X11 and needs 64-bit libraries ahead of Steam's i386 ones.
 if ! $SILENT_AUTOSTART && ! $DIRECT_LAUNCH; then
-  LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
-      GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
-  disown
+    LD_LIBRARY_PATH="$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/graphics/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH" \
+        GTK_A11Y=none "$SNAP/bin/steam-splash" $$ &
+    disown
 fi
 
 ######################################
