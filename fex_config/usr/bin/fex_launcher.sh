@@ -36,8 +36,13 @@ done
 mkdir -p $SNAP_USER_COMMON/.fex-emu/
 #mkdir -p /home/$USER/.fex-emu/
 export FEX_SERVERSOCKETPATH=$SNAP_USER_COMMON/.fex-emu/FEXServer.Socket
-export FEX_APP_CONFIG_LOCATION=$SNAP_USER_COMMON/fex_config/
+config_dir="$SNAP_USER_COMMON/fex_config"
+export FEX_APP_CONFIG_LOCATION="$config_dir/"
 export FEX_ROOTFS=$SNAP_USER_COMMON/x86_rootfs/
+
+# Check for user files before NGX setup can invoke FEX and populate this tree.
+mkdir -p "$config_dir" || exit 1
+config_entry=$(find "$config_dir" ! -type d -print -quit) || exit 1
 
 mkdir -p $SNAP_USER_COMMON/.fex-emu/nvidia_ngx_config
 export FEX_STEAM_NGX_LIB_VERSION_FILE=$SNAP_USER_COMMON/.fex-emu/nvidia_ngx_config/ngx_lib_version.txt
@@ -171,27 +176,43 @@ if [ "$(cat "$FEX_STEAM_NGX_LIB_VERSION_FILE" 2>/dev/null || true)" != "$nvidia_
 	cp /var/lib/snapd/lib/vulkan/icd.d/nvidia_icd.json $rootfs/usr/share/vulkan/icd.d/nvidia_icd.json
 fi
 
-# Copy Config.json if it differs. (If it doesn't yet exist, don't prompt - just copy) 
-if [ -d $FEX_APP_CONFIG_LOCATION ]; then
-	echo "Your local FEX configuration differs from the latest version provided by the Steam snap. This can happen if, for example, you enabled thunking or other features, or if the Steam snap was updated with a new default config. Would you like to update your config to the snap-provided config? (Select 'Use default config' if you did not manually adjust your config.). Diff below: " > $SNAP_USER_COMMON/user_config_diff.txt
-	diff -ruN $FEX_APP_CONFIG_LOCATION $SNAP/fex_config >> $SNAP_USER_COMMON/user_config_diff.txt
-	if ! diff -ruN "$FEX_APP_CONFIG_LOCATION" "$SNAP/fex_config" > /dev/null && [[ ! -f "$SNAP_USER_COMMON/prefer_custom_user_config" ]]; then
-		echo "Configs differ!"
+# Older launches only recorded the snap revision, which may still be mounted.
+saved_defaults="$SNAP_USER_COMMON/.fex_config_defaults"
+previous_defaults="$saved_defaults"
+if [[ ! -d "$saved_defaults" && -f "$SNAP_USER_DATA/.last_revision" ]]; then
+	read -r last_revision < "$SNAP_USER_DATA/.last_revision"
+	if [[ "$last_revision" =~ ^SNAP_DESKTOP_LAST_REVISION=(x?[0-9]+)$ ]]; then
+		previous_defaults="${SNAP%/*}/${BASH_REMATCH[1]}/fex_config"
+	fi
+fi
+
+install_default_config() {
+	echo "Copying default FEX config to $FEX_APP_CONFIG_LOCATION"
+	rm -r -- "$config_dir" || exit 1
+	cp -r "$SNAP/fex_config" "$config_dir" || exit 1
+}
+
+if [[ -z "$config_entry" ]]; then
+	install_default_config
+elif ! diff -qr --no-dereference "$config_dir" "$SNAP/fex_config" >/dev/null; then
+	if [[ -d "$previous_defaults" ]] && diff -qr --no-dereference "$config_dir" "$previous_defaults" >/dev/null; then
+		install_default_config
+	elif [[ ! -f "$SNAP_USER_COMMON/prefer_custom_user_config" ]]; then
+		echo "Your local FEX configuration differs from the latest version provided by the Steam snap. This can happen if, for example, you enabled thunking or other features, or if the Steam snap was updated with a new default config. Would you like to update your config to the snap-provided config? (Select 'Use default config' if you did not manually adjust your config.). Diff below: " > "$SNAP_USER_COMMON/user_config_diff.txt"
+		diff -ruN --no-dereference "$config_dir" "$SNAP/fex_config" >> "$SNAP_USER_COMMON/user_config_diff.txt"
 		if zenity --text-info --title="Use config from latest update?" --filename="$SNAP_USER_COMMON/user_config_diff.txt" --ok-label="Use default config" --cancel-label="Use my config" --width=640 --height=480; then
-			# Use default config selected
-			rm -r "$FEX_APP_CONFIG_LOCATION"
-			cp -r "$SNAP/fex_config" "$FEX_APP_CONFIG_LOCATION"
+			install_default_config
 		else
-			# Keep user config
 			touch "$SNAP_USER_COMMON/prefer_custom_user_config"
 		fi
 	fi
-else
-	echo "Copying default FEX config to $FEX_APP_CONFIG_LOCATION"
-	cp -r $SNAP/fex_config $FEX_APP_CONFIG_LOCATION
 fi
 
-	
+# Keep the shipped tree for comparison even if snapd removes the old revision.
+if [[ ! -d "$saved_defaults" ]] || ! diff -qr --no-dereference "$saved_defaults" "$SNAP/fex_config" >/dev/null; then
+	rm -rf -- "$saved_defaults" || exit 1
+	cp -r "$SNAP/fex_config" "$saved_defaults" || exit 1
+fi
 
 # Make FEX thunk libraries visible to pressure-vessel containers
 # Also expose hostfs paths for Vulkan ICDs and graphics drivers that the snap can access
