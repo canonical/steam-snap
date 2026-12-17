@@ -109,7 +109,7 @@ if [ "$(snapctl get gamepadui 2>/dev/null)" = "true" ]; then
     # A direct game launch has no UI to show: -gamepadui would put Steam's
     # fullscreen window up regardless of -silent, and the watchdog would
     # bring Big Picture back.
-    if ! $DIRECT_LAUNCH; then
+    if  ! $SILENT_AUTOSTART && ! $DIRECT_LAUNCH; then
         set -- "$@" -gamepadui
         "$SNAP/bin/gamepadui-watchdog" &
         GAMEPADUI_WATCHDOG_PID=$!
@@ -140,7 +140,7 @@ fi
 ############################
 # Silent Autostart Runtime #
 ############################
-if [[ "$SILENT_AUTOSTART" = "true" ]]; then
+if $SILENT_AUTOSTART; then
   set -- -silent -nofriendsui -nochatui "$@"
 fi
 
