@@ -11,6 +11,7 @@
 # keep the Steam UI out of the way (no splash, no library window) and shut
 # Steam down once the game exits. If Steam was already running, leave it
 # (and its UI) alone.
+SILENT_AUTOSTART=false
 APPID=""
 prev=""
 for arg in "$@"; do
