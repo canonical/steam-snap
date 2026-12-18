@@ -98,4 +98,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 [1]: https://store.steampowered.com/about/
 [2]: https://docs.snapcraft.io/snapcraft-overview
-[3]: https://documentation.ubuntu.com/steam/
+[3]: https://wiki.ubuntu.com/Steam_snap
