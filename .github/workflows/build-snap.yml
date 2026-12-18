@@ -37,5 +37,16 @@ jobs:
         run: tests/setup-display.sh "$RUNNER_TEMP/weston.log"
       - name: Setup snaps
         run: tests/setup.sh artifact/*.snap
+      - name: Check Steam's Wayland socket without forcing toolkit backends
+        run: |
+          rm -f "$XDG_RUNTIME_DIR/snap.steam/${WAYLAND_DISPLAY:-wayland-0}"
+          snap run --shell steam <<'EOF'
+          set -eu
+          socket="${WAYLAND_DISPLAY:-wayland-0}"
+          test -L "$XDG_RUNTIME_DIR/$socket"
+          test "$XDG_RUNTIME_DIR/$socket" -ef "$XDG_RUNTIME_DIR/../$socket"
+          test -z "${GDK_BACKEND:-}${CLUTTER_BACKEND:-}${QT_QPA_PLATFORM:-}"
+          python3 -c 'import os, socket; s = socket.socket(socket.AF_UNIX); s.connect(os.environ["XDG_RUNTIME_DIR"] + "/" + os.environ.get("WAYLAND_DISPLAY", "wayland-0")); s.close()'
+          EOF
       - name: Run tests
         run: snap run steam.test
