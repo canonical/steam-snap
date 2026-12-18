@@ -13,7 +13,7 @@ Snap package of [Valve](https://www.valvesoftware.com/en/)'s
   `steam-snap.sh`, `steamreport`, splash/watchdog). Shell scripts are checked with
   `shellcheck` in CI.
 - `tests/`: GLX/Vulkan smoke tests, run via `snap run steam.test`.
-- `docs/`: Sphinx docs published at https://wiki.ubuntu.com/Steam_snap.
+- `docs/`: Docs published at https://wiki.ubuntu.com/Steam_snap.
 
 ### Build and test
 
