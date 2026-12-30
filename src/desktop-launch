@@ -180,6 +180,9 @@ fi
 unset VK_ICD_FILENAMES
 append_file VK_ICD_FILENAMES "/var/lib/snapd/lib/vulkan/icd.d/nvidia_icd.json"
 for _f in "$SNAP"/graphics/usr/share/vulkan/icd.d/*_icd*.json; do
+  # Skip dzn (Direct3D 12): on Linux it only works under WSL and can crash games
+  # https://github.com/canonical/steam-snap/issues/586
+  [[ "$_f" == */dzn_icd* ]] && continue
   append_file VK_ICD_FILENAMES "$_f"
 done
 unset _f
