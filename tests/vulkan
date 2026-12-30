@@ -2,6 +2,12 @@
 
 set -e
 
+# On Linux, dzn (Direct3D 12) only works under WSL and can crash games
+if [[ "$VK_ICD_FILENAMES" == *dzn_icd* ]]; then
+  echo "dzn Vulkan driver should not be in VK_ICD_FILENAMES"
+  exit 1
+fi
+
 # To properly get an exit status from jq we need to save to a file first
 mkdir -p "$SNAP_USER_COMMON"
 vulkaninfo --json -o "$SNAP_USER_COMMON"/vkinfodump.json
