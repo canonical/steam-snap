@@ -601,6 +601,7 @@ apps:
       - removable-media
       - upower-observe
       - uinput
+      - u2f-devices
   report:
     command-chain: [bin/desktop-launch]
     command: bin/steamreport
